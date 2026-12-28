@@ -77,14 +77,15 @@ Changing a site's URL, removing the site or deleting its account resets monitori
 
 ### Notifications
 
-- V1 sends notifications by email only. Send an outage email when an incident opens.
+- V1 sends notifications by email only. Send an outage email when an incident opens, or when a configuration is added while an incident is open.
 - A site can have multiple notification channels. Each configuration belongs to one site.
 - Each configuration gets one email per event, addressed to all its recipients. Someone listed in two configurations gets two emails.
-- An incident still opens when a site has no configurations. No alerts are created.
+- An incident still opens when a site has no configurations. No alerts are created until a configuration is added.
 - Retry timeouts, network errors, 429 and 5xx responses from the email provider. Wait 1 minute, then double the wait up to 1 hour. Give up 24 hours after the alert was created.
 - Do not retry other rejections, such as an invalid address.
 - Keep the same incident open throughout recovery. A failed recovery does not trigger another outage alert.
 - Escalate once when an incident has been open for six hours, even if the site is recovering. The clock starts at `opened_at`. If the incident closes at or before the six-hour mark, do not escalate.
+- Escalation applies to each configuration separately. One added after the six-hour mark gets the outage email, then the escalation on the next run of the escalation job.
 - "Sent" means the email provider accepted the message. Confirming delivery to the inbox is out of scope for v1.
 
 ## Data model
@@ -184,6 +185,9 @@ CREATE TYPE alert_kind AS ENUM ('OUTAGE', 'ESCALATION', 'RECOVERY');
 
 - `UNIQUE (incident_id, notification_id, kind)` allows one alert of each kind per configuration and incident.
 - Create outage and recovery alerts in the same transaction that opens or closes the incident.
+- When a configuration is added to a site with an open incident, create its outage alert in the same transaction that adds it.
+- Every minute, a background job finds each pair of an open incident and one of its site's configurations where `opened_at` is more than six hours ago and the pair has no `ESCALATION` alert, and creates one. It skips removed configurations.
+- If two runs of the job overlap, the unique constraint rejects the second alert. Ignore that conflict.
 - After a restart, alerts with `sent_at IS NULL` and `stopped_at IS NULL` still need sending.
 - Send the alert `id` to the email provider as an idempotency key. If the worker crashes after a send but before saving `sent_at`, the retry does not produce a second email. This requires a provider that supports idempotency keys for at least 24 hours.
 
@@ -656,7 +660,7 @@ Lists the site's notification configurations, ordered by `id`.
 
 `POST /site/<site_id>/notifications`
 
-Applies to alerts created after this point. It does not announce an outage already in progress.
+Applies to alerts created after this point. If the site has an open incident, the new configuration gets an outage alert immediately, and an [escalation](#notifications) once the incident is more than six hours old.
 
 **Request**
 
