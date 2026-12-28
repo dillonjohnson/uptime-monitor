@@ -1,7 +1,7 @@
 # Uptime Monitor
 
 Checks URLs on a schedule and alerts you when a site goes down or recovers.
-A learning project: Dillon writes the code, Claude reviews and coaches.
+A learning project: Dillon writes the code, Claude/Codex reviews and coaches.
 
 Planned stack: Python + FastAPI, Postgres, React + TypeScript.
 
