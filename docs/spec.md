@@ -17,6 +17,7 @@
 | ------------- | ----- | ----- | ---------- | ------ |
 | UNKNOWN       | Success | Always | HEALTHY    | —      |
 | UNKNOWN       | Failure | Consecutive failures including this check < configured failure threshold | DEGRADING | — |
+| UNKNOWN       | Failure | Consecutive failures including this check ≥ configured failure threshold | DOWN | TBD |
 
 ## Data model
 <!-- Tables, columns, types, and how they relate. -->
