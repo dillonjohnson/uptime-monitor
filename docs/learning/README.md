@@ -69,7 +69,8 @@ first consequence you might have missed. Pick one perspective per pass.
 
 When stuck, ask for **one question** and try again. Then ask for a hint.
 If needed, ask for a smaller example from another domain and explain how
-it maps back. Ask reviewers to leave the fix to you. A disagreement between
+it maps back. For solo sessions, [open a hint or worked example](practice.md).
+Ask reviewers to leave the fix to you. A disagreement between
 reviewers is a chance to decide what evidence would settle it.
 
 ## Finishing a milestone

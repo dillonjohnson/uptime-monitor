@@ -65,7 +65,8 @@ implementation techniques for the milestone where you can try them.
 **Read after trying** · PostgreSQL on [enums](https://www.postgresql.org/docs/current/datatype-enum.html)
 and [keys and constraints](https://www.postgresql.org/docs/current/ddl-constraints.html).
 Find one restriction that matters to your choice. Defend the other option
-before deciding.
+before deciding. If the distinction is fuzzy, try the
+[print shop exercise](practice.md#1-a-type-or-a-record).
 
 ### 2. Check results, incidents and time
 
