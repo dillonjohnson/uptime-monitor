@@ -12,6 +12,26 @@ holds product decisions. These lessons are practice. A question here doesn't
 add a feature to v1. Work on one milestone per branch, starting with
 `milestone-1-design`.
 
+## Follow one Monday outage
+
+The [Monday timeline](01-design.md) is the same all the way through.
+Each lesson asks a new question about it. The variations change one
+assumption at a time. Start with the first sitting, then pick a single
+question for the next session. Save the readings for when you need them.
+
+| Lesson | What should I be able to explain? | Evidence to bring |
+| --- | --- | --- |
+| [1. Design](01-design.md) | What can a fresh worker know at 09:13? | Timeline, model and an API conversation |
+| [2. Core](02-core.md) | How does one observation influence the decision? | Repeatable replay with controlled time |
+| [3. Data and API](03-data-api.md) | What actually survived a restart? | Stored history and the API's view |
+| [4. Auth](04-auth.md) | Who can see or change this site? | Allowed and denied actions with their effects |
+| [5. Worker](05-worker.md) | Did we do the same work twice? | One scheduled check traced through the queue |
+| [6. Email](06-email.md) | What could a recipient already know? | Attempt history compared with captured mail |
+| [7. Dashboard](07-dashboard.md) | Did the site go quiet or did we stop checking? | A reader's interpretation of the chart |
+| [8. Ship](08-ship.md) | Can I reverse a release with work in progress? | A private deployment and rollback |
+| [9. Operate](09-operate.md) | How would I notice and recover from lost monitoring? | A diagnosis, measured load and an isolated restore |
+| [10. Harden](10-harden.md) | What can a user make this system do? | Demonstrated limits and a release recommendation |
+
 ## One session
 
 1. **Predict out loud.** Close the notes. Pick one question and say what you

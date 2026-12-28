@@ -5,6 +5,8 @@ A learning project: Dillon writes the code, Claude/Codex reviews and coaches.
 
 Planned stack: Python + FastAPI, Postgres, React + TypeScript.
 
+[Learning plan](docs/learning/README.md) · [Start with the restart exercise](docs/learning/01-design.md) · [Working spec](docs/spec.md)
+
 ## Milestones
 
 - [ ] 1. Design: spec, data model, API contract
