@@ -27,3 +27,8 @@ Planned stack: Python + FastAPI, Postgres, React + TypeScript.
 A milestone is done when Dillon can explain it without notes and has fixed a
 bug planted in it. Major decisions get a short note in `docs/decisions/`:
 what was chosen, what was rejected, and why.
+
+## After v1
+
+The longer-term goal is [one place for each user's alerts](docs/learning/after-v1.md)
+across uptime checks, Sentry, Datadog and other tools.

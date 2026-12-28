@@ -32,6 +32,10 @@ question for the next session. Save the readings for when you need them.
 | [9. Operate](09-operate.md) | How would I notice and recover from lost monitoring? | A diagnosis, measured load and an isolated restore |
 | [10. Harden](10-harden.md) | What can a user make this system do? | Demonstrated limits and a release recommendation |
 
+**[After v1 · One place for my alerts](after-v1.md)** extends Monday with
+Sentry and Datadog. Can you give each person a trustworthy view of what
+needs attention and reduce interruptions without hiding a real problem?
+
 ## One session
 
 1. **Predict out loud.** Close the notes. Pick one question and say what you
