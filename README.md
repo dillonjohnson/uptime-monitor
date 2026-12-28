@@ -10,6 +10,10 @@ Planned stack: Python + FastAPI, Postgres, React + TypeScript.
 - [ ] 1. Design: spec, data model, API contract
 - [ ] 2. Core: check a URL and record the result, test-first
 - [ ] 3. Data + API: Postgres, migrations, CRUD endpoints
+  - [ ] Centralize soft-delete filtering in the data access layer. Apply
+    `users.deleted_at IS NULL` by default to account and site queries,
+    including scheduled checks and alerts. Include deleted accounts for
+    restoration and enforce email uniqueness across all accounts.
 - [ ] 4. Auth: signup, login, per-user monitors
 - [ ] 5. Worker: scheduled checks on a queue
 - [ ] 6. Alerts: email on down and recovered
