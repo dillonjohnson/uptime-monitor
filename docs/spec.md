@@ -55,7 +55,7 @@
 | --- | --- | --- |
 | id | bigint | PRIMARY KEY |
 | name | varchar | NOT NULL |
-| email | varchar | UNIQUE NOT NULL |
+| email | varchar | NOT NULL, unique index on `lower(email)` |
 | password_hash | text | NOT NULL |
 | created_at | timestamptz | NOT NULL |
 | updated_at | timestamptz | NOT NULL |
