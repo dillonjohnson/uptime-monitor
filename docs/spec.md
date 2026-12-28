@@ -1,13 +1,29 @@
 # Spec
 
 ## Problem
-<!-- Who is this for, and what goes wrong for them today? 2-3 sentences. -->
+This is an application for me to use to monitor the Uptime and Status of my applications.
+This application will solve the following major issues for me
+- Tracking downtimes
+- Noticing trends in downtimes
+- Alerts me when downtimes happen
+
+Currently, I wait for users to notice.. or for me to notice. This is an issue because it means 
+there can be a significant downtime because sometimes users may not even notify.
 
 ## What it does
 <!-- 3-6 bullets, each something a user can do or see. -->
+- Shows users current status of an app
+- Shows users historical status of an app
+- Shows users trends in downtimes of an app.. meaning something like it is down every Monday for example. There will be visualization of the spikes in downtime or something. The trends will be visual -- but noticed by humans.
+- Users can add sites (healthcheck urls for apps) with the needed config. URL, Thresholds etc.
+- Users can configure schedule for polls.
+- Configure notications to users for downtimes.
 
 ## What it does not do
 <!-- At least 3 things you're deliberately leaving out of v1. -->
+- Handle fixing downed apps
+- Show causes of downed apps
+- Allow all users to log in and see status
 
 ## Rules
 <!-- What counts as "down"? One failed check or several? Which status codes?
@@ -50,7 +66,6 @@
 
 ## Data model
 <!-- Tables, columns, types, and how they relate. -->
-
 ### Users
 
 | Column | PostgreSQL type | Constraints |
@@ -85,6 +100,27 @@ Store the encoded Argon2id hash, including its salt and parameters, in `password
 - Require `users.deleted_at IS NULL` for sign-in, account access and monitoring. Skip checks and alerts for deleted accounts.
 - Keep the unique email index across all accounts. A deleted user must request restoration to reuse the account.
 - Restoring an account clears `users.deleted_at`. Previously monitored sites resume automatically on their schedules. Sites already removed before account deletion stay inactive.
+
+### Notifications
+| Column | PostgreSQL type | Constraints |
+| --- | --- | --- |
+| id | bigint | PRIMARY KEY |
+| recipients_emails | array[varchar] | NOT NULL |
+| site_id | bigint | NOT NULL REFERENCES sites(id) |
+
+### StatusType
+| Column | PostgreSQL type | Constraints |
+| --- | --- | --- |
+| id | bigint | PRIMARY KEY UNIQUE|
+| name | varchar | NOT NULL |
+
+### StatusLog
+| Column | PostgreSQL type | Constraints |
+| --- | --- | --- |
+| site_id | bigint | PRIMARY KEY |
+| timestamp | timestamp | PRIMARY KEY |
+| status_type_id | bigint | NOT NULL REFERENCES (statusType.id)
+
 
 ### Data model decisions and open questions
 
