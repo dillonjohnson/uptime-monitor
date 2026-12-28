@@ -23,22 +23,27 @@ fits between checks. Nothing else changed.
 | 09:18 | The check fails. |
 | 09:19–09:34 | Each check succeeds. |
 
-**Pause at the restart.** Hand an imaginary second developer only what your
-draft saved. Can they explain the next check? Can they tell how long the
-site has been recovering, which incident they are looking at and whether an
-alert already went out? What would they have to guess?
+**Pause at the restart.** What do you think a fresh worker could tell you
+about the site's status and how long it has been there? Save that prediction
+in your own words before looking.
 
-Open the spec. Point to the exact place each answer comes from. Mark each
-claim as supported by a rule, supported by saved evidence, or still open.
-These categories can overlap. Follow the story through 09:18 and 09:34.
+Open the spec. Pick one fact the worker needs at 09:13. Point to exactly
+where the draft remembers it. If you can't, explain what the worker would
+have to guess. A rule about what should happen and evidence that it happened
+answer different questions.
 
 **Stop here for the first session.** Explain what one `StatusLog` entry
-means in one sentence. Save the first question your drawing couldn't
-answer. You can leave the tables unfinished.
+means in one sentence. Save one unanswered question. You can leave the
+tables unfinished.
+
+**On the next pass**, follow the story through 09:18 and 09:34. Then change
+only 09:18 to a success. At 09:19, could the restarted worker and a worker
+that never stopped disagree? Which fact would settle it? Repeat the
+exercise for any open incident and any email the owner might have received.
 
 ## Later sessions
 
-Pick one section each time. Write your own conclusions in the spec. Leave
+Pick one question at a time. Write your own conclusions in the spec. Leave
 implementation techniques for the milestone where you can try them.
 
 ### 1. History and identity
