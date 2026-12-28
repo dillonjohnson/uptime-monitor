@@ -13,11 +13,21 @@
 <!-- What counts as "down"? One failed check or several? Which status codes?
      How long before a timeout? When does an alert send, and when does it not? -->
 
+### Site statuses
+
+- `UNKNOWN` — The site has no completed checks yet.
+- `HEALTHY` — Checks are passing and the site is outside the recovery window.
+- `FAILING` — The site reached the consecutive failure threshold or failed again during recovery.
+- `RECOVERING` — Checks are passing again after `FAILING`, but the site has yet to complete 15 minutes of uninterrupted success.
+- `DEGRADED` — One or more checks have failed in a row, but the site has yet to reach the configured failure threshold for a new outage.
+
+### State transitions
+
 | Current State | Event | Guard | Next State | Action |
 | ------------- | ----- | ----- | ---------- | ------ |
 | UNKNOWN       | Success | Always | HEALTHY    | —      |
-| UNKNOWN       | Failure | Consecutive failures including this check < configured failure threshold | DEGRADING | — |
-| UNKNOWN       | Failure | Consecutive failures including this check ≥ configured failure threshold | DOWN | TBD |
+| UNKNOWN       | Failure | Consecutive failures including this check < configured failure threshold | DEGRADED | — |
+| UNKNOWN       | Failure | Consecutive failures including this check ≥ configured failure threshold | FAILING | TBD |
 
 ## Data model
 <!-- Tables, columns, types, and how they relate. -->
