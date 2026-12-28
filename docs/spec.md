@@ -108,30 +108,38 @@ Store the encoded Argon2id hash, including its salt and parameters, in `password
 | recipients_emails | array[varchar] | NOT NULL |
 | site_id | bigint | NOT NULL REFERENCES sites(id) |
 
-### StatusType
-| Column | PostgreSQL type | Constraints |
-| --- | --- | --- |
-| id | bigint | PRIMARY KEY UNIQUE|
-| name | varchar | NOT NULL |
+### Site status enum
+
+The PostgreSQL type `site_status` defines the five [site statuses](#site-statuses)
+used by the state machine. See the [enum decision](decisions/001-site-status.md).
+
+```sql
+CREATE TYPE site_status AS ENUM (
+    'UNKNOWN',
+    'HEALTHY',
+    'DEGRADED',
+    'FAILING',
+    'RECOVERING'
+);
+```
 
 ### StatusLog
+
 | Column | PostgreSQL type | Constraints |
 | --- | --- | --- |
-| site_id | bigint | PRIMARY KEY |
-| timestamp | timestamp | PRIMARY KEY |
-| status_type_id | bigint | NOT NULL REFERENCES (statusType.id)
+| site_id | bigint | NOT NULL REFERENCES sites(id) |
+| recorded_at | timestamptz | NOT NULL |
+| status | site_status | NOT NULL |
 
+The composite primary key `PRIMARY KEY (site_id, recorded_at)` allows
+one entry per site at a given instant.
 
 ### Data model decisions and open questions
-
-Status types are system-defined and have unique names. The draft uses
-`StatusLog.status_type_id` to reference `StatusType`. A PostgreSQL enum is
-still under consideration.
 
 #### Status and history
 
 - How will the worker determine the current status after a restart? Compare reading the latest log entry with storing the current status on the site.
-- What would change in the log if you used a PostgreSQL enum instead of a lookup table?
+- Could two distinct entries for one site share the same recorded time? If so, how should the log distinguish them?
 - Does the log record every check or only transitions? Where can you find individual results and response times?
 - How will you tell when recovery began and which incident is still open?
 
