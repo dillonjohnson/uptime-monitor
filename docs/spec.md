@@ -59,6 +59,7 @@
 | password_hash | text | NOT NULL |
 | created_at | timestamptz | NOT NULL |
 | updated_at | timestamptz | NOT NULL |
+| deleted_at | timestamptz | NULL |
 
 Store the encoded Argon2id hash, including its salt and parameters, in `password_hash`.
 
@@ -75,7 +76,13 @@ Store the encoded Argon2id hash, including its salt and parameters, in `password
 
 - `schedule` is a crontab expression.
 - `consecutive_fails_threshold` sets the number of consecutive failures required to open an incident and send an outage alert. `consecutive_fails` tracks the current count.
-- Soft-deleting a user also soft-deletes their sites. Keep the records and stop monitoring those sites.
+
+### Account deletion and restoration
+
+- Soft deletion sets `users.deleted_at` to the deletion time. Keep the user and site records.
+- Require `users.deleted_at IS NULL` for sign-in, account access and monitoring. Skip checks and alerts for deleted accounts.
+- Keep the unique email index across all accounts. A deleted user must request restoration to reuse the account.
+- Restoring an account clears `users.deleted_at`. Previously monitored sites resume automatically on their schedules. Sites already removed before account deletion stay inactive.
 
 ## API
 <!-- Method, path, request, response, and errors for each endpoint. -->
