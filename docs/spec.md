@@ -62,5 +62,20 @@
 
 Store the encoded Argon2id hash, including its salt and parameters, in `password_hash`.
 
+### Sites
+| Column | PostgreSQL type | Constraints |
+| --- | --- | --- |
+| id | bigint | PRIMARY KEY |
+| name | varchar | NOT NULL |
+| url | varchar | NOT NULL |
+| user_id | bigint | NOT NULL REFERENCES users(id) |
+| schedule | varchar | NOT NULL |
+| consecutive_fails_threshold | int | NOT NULL |
+| consecutive_fails | int | NOT NULL |
+
+- `schedule` is a crontab expression.
+- `consecutive_fails_threshold` sets the number of consecutive failures required to open an incident and send an outage alert. `consecutive_fails` tracks the current count.
+- Soft-deleting a user also soft-deletes their sites. Keep the records and stop monitoring those sites.
+
 ## API
 <!-- Method, path, request, response, and errors for each endpoint. -->
