@@ -31,6 +31,9 @@
 | HEALTHY       | Success | Always | HEALTHY    | —      |
 | HEALTHY       | Failure | Consecutive failures including this check < configured failure threshold | DEGRADED | TBD |
 | HEALTHY       | Failure | Consecutive failures including this check ≥ configured failure threshold | FAILING | TBD |
+| DEGRADED      | Success | Always | HEALTHY    | TBD |
+| DEGRADED      | Failure | Consecutive failures including this check < configured failure threshold | DEGRADED | TBD |
+| DEGRADED      | Failure | Consecutive failures including this check ≥ configured failure threshold | FAILING | TBD |
 
 ## Data model
 <!-- Tables, columns, types, and how they relate. -->
