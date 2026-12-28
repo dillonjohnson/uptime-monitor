@@ -49,5 +49,18 @@
 ## Data model
 <!-- Tables, columns, types, and how they relate. -->
 
+### Users
+
+| Column | PostgreSQL type | Constraints |
+| --- | --- | --- |
+| id | bigint | PRIMARY KEY |
+| name | varchar | NOT NULL |
+| email | varchar | UNIQUE NOT NULL |
+| password_hash | text | NOT NULL |
+| created_at | timestamptz | NOT NULL |
+| updated_at | timestamptz | NOT NULL |
+
+Store the encoded Argon2id hash, including its salt and parameters, in `password_hash`.
+
 ## API
 <!-- Method, path, request, response, and errors for each endpoint. -->
