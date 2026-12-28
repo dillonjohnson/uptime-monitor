@@ -13,6 +13,11 @@
 <!-- What counts as "down"? One failed check or several? Which status codes?
      How long before a timeout? When does an alert send, and when does it not? -->
 
+| Current State | Event | Guard | Next State | Action |
+| ------------- | ----- | ----- | ---------- | ------ |
+| UNKNOWN       | Success | Always | HEALTHY    | —      |
+| UNKNOWN       | Failure | Consecutive failures including this check < configured failure threshold | DEGRADING | — |
+
 ## Data model
 <!-- Tables, columns, types, and how they relate. -->
 
