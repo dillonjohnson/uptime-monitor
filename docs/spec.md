@@ -27,18 +27,24 @@
 | ------------- | ----- | ----- | ---------- | ------ |
 | UNKNOWN       | Success | Always | HEALTHY    | —      |
 | UNKNOWN       | Failure | Consecutive failures including this check < configured failure threshold | DEGRADED | — |
-| UNKNOWN       | Failure | Consecutive failures including this check ≥ configured failure threshold | FAILING | TBD |
+| UNKNOWN       | Failure | Consecutive failures including this check ≥ configured failure threshold | FAILING | Open an incident and send one outage alert |
 | HEALTHY       | Success | Always | HEALTHY    | —      |
-| HEALTHY       | Failure | Consecutive failures including this check < configured failure threshold | DEGRADED | TBD |
-| HEALTHY       | Failure | Consecutive failures including this check ≥ configured failure threshold | FAILING | TBD |
-| DEGRADED      | Success | Always | HEALTHY    | TBD |
-| DEGRADED      | Failure | Consecutive failures including this check < configured failure threshold | DEGRADED | TBD |
-| DEGRADED      | Failure | Consecutive failures including this check ≥ configured failure threshold | FAILING | TBD |
+| HEALTHY       | Failure | Consecutive failures including this check < configured failure threshold | DEGRADED | — |
+| HEALTHY       | Failure | Consecutive failures including this check ≥ configured failure threshold | FAILING | Open an incident and send one outage alert |
+| DEGRADED      | Success | Always | HEALTHY    | — |
+| DEGRADED      | Failure | Consecutive failures including this check < configured failure threshold | DEGRADED | — |
+| DEGRADED      | Failure | Consecutive failures including this check ≥ configured failure threshold | FAILING | Open an incident and send one outage alert |
 | FAILING       | Success | Always | RECOVERING | Start the recovery timer |
-| FAILING       | Failure | Always | FAILING | TBD |
+| FAILING       | Failure | Always | FAILING | — |
 | RECOVERING    | Success | < 15 minutes since recovery began | RECOVERING | — |
-| RECOVERING    | Success | ≥ 15 minutes since recovery began | HEALTHY | TBD |
+| RECOVERING    | Success | ≥ 15 minutes since recovery began | HEALTHY | Close the incident and send a recovery email |
 | RECOVERING    | Failure | Always | FAILING | Reset the recovery timer and keep the incident open |
+
+### Notifications
+
+- Send the outage alert via Slack or email when an incident opens.
+- Keep the same incident open throughout recovery. A failed recovery does not trigger another outage alert.
+- Escalate once when an incident has been open for six hours, even if the site is recovering.
 
 ## Data model
 <!-- Tables, columns, types, and how they relate. -->
