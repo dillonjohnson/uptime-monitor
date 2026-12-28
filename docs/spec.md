@@ -42,7 +42,9 @@
 
 ### Notifications
 
-- Send the outage alert via Slack or email when an incident opens.
+- V1 sends notifications by email only. Send an outage email when an incident opens.
+- A site can have multiple notification channels. Each configuration belongs to one site.
+- Retry failed sends.
 - Keep the same incident open throughout recovery. A failed recovery does not trigger another outage alert.
 - Escalate once when an incident has been open for six hours, even if the site is recovering.
 
@@ -83,6 +85,26 @@ Store the encoded Argon2id hash, including its salt and parameters, in `password
 - Require `users.deleted_at IS NULL` for sign-in, account access and monitoring. Skip checks and alerts for deleted accounts.
 - Keep the unique email index across all accounts. A deleted user must request restoration to reuse the account.
 - Restoring an account clears `users.deleted_at`. Previously monitored sites resume automatically on their schedules. Sites already removed before account deletion stay inactive.
+
+### Data model decisions and open questions
+
+Status types are system-defined and have unique names. The draft uses
+`StatusLog.status_type_id` to reference `StatusType`. A PostgreSQL enum is
+still under consideration.
+
+#### Status and history
+
+- How will the worker determine the current status after a restart? Compare reading the latest log entry with storing the current status on the site.
+- What would change in the log if you used a PostgreSQL enum instead of a lookup table?
+- Does the log record every check or only transitions? Where can you find individual results and response times?
+- How will you tell when recovery began and which incident is still open?
+
+#### Email and retries
+
+- What distinguishes two email channels on one site? Can each have multiple recipients?
+- Is delivery confirmation in scope for v1? What evidence would justify setting `delivered_at` beyond the provider accepting a send request?
+- Which failures should trigger retries, how long should retries wait, and when should they stop?
+- If the worker restarts after sending an email, how will it avoid duplicate outage, recovery and escalation emails while still retrying failed sends?
 
 ## API
 <!-- Method, path, request, response, and errors for each endpoint. -->
