@@ -108,6 +108,40 @@ Store the encoded Argon2id hash, including its salt and parameters, in `password
 | recipients_emails | array[varchar] | NOT NULL |
 | site_id | bigint | NOT NULL REFERENCES sites(id) |
 
+### Incidents
+
+One row exists because a site went down once.
+
+| Column | PostgreSQL type | Constraints |
+| --- | --- | --- |
+| id | bigint | PRIMARY KEY |
+| site_id | bigint | NOT NULL REFERENCES sites(id) |
+| opened_at | timestamptz | NOT NULL |
+| closed_at | timestamptz | NULL while the incident is open |
+
+A unique index on `site_id` where `closed_at IS NULL` allows one open incident per site.
+
+### Alerts
+
+One row exists because one notification configuration needs to be told about one incident event.
+
+| Column | PostgreSQL type | Constraints |
+| --- | --- | --- |
+| id | bigint | PRIMARY KEY |
+| incident_id | bigint | NOT NULL REFERENCES incidents(id) |
+| notification_id | bigint | NOT NULL REFERENCES notifications(id) |
+| kind | alert_kind | NOT NULL |
+| created_at | timestamptz | NOT NULL |
+| sent_at | timestamptz | NULL until the email provider accepts the send |
+
+```sql
+CREATE TYPE alert_kind AS ENUM ('OUTAGE', 'ESCALATION', 'RECOVERY');
+```
+
+- `UNIQUE (incident_id, notification_id, kind)` allows one alert of each kind per configuration and incident.
+- Create outage and recovery alerts in the same transaction that opens or closes the incident.
+- After a restart, alerts with `sent_at IS NULL` still need sending.
+
 ### Site status enum
 
 The PostgreSQL type `site_status` defines the five [site statuses](#site-statuses)
@@ -141,7 +175,7 @@ one entry per site at a given instant.
 - How will the worker determine the current status after a restart? Compare reading the latest log entry with storing the current status on the site.
 - Could two distinct entries for one site share the same recorded time? If so, how should the log distinguish them?
 - Does the log record every check or only transitions? Where can you find individual results and response times?
-- How will you tell when recovery began and which incident is still open?
+- How will you tell when recovery began?
 
 #### Email and retries
 
