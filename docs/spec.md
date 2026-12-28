@@ -34,6 +34,11 @@
 | DEGRADED      | Success | Always | HEALTHY    | TBD |
 | DEGRADED      | Failure | Consecutive failures including this check < configured failure threshold | DEGRADED | TBD |
 | DEGRADED      | Failure | Consecutive failures including this check ≥ configured failure threshold | FAILING | TBD |
+| FAILING       | Success | Always | RECOVERING | Start the recovery timer |
+| FAILING       | Failure | Always | FAILING | TBD |
+| RECOVERING    | Success | < 15 minutes since recovery began | RECOVERING | — |
+| RECOVERING    | Success | ≥ 15 minutes since recovery began | HEALTHY | TBD |
+| RECOVERING    | Failure | Always | FAILING | Reset the recovery timer and keep the incident open |
 
 ## Data model
 <!-- Tables, columns, types, and how they relate. -->
