@@ -9,7 +9,7 @@ Planned stack: Python + FastAPI, Postgres, React + TypeScript.
 
 ## Milestones
 
-- [ ] 1. Design: spec, data model, API contract
+- [x] 1. Design: spec, data model, API contract
 - [ ] 2. Core: check a URL and record the result, test-first
 - [ ] 3. Data + API: Postgres, migrations, CRUD endpoints
   - [ ] Centralize soft-delete filtering in the data access layer. Apply
