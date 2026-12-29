@@ -20,8 +20,7 @@ a decision note before committing to a dependency.
 
 ## Build on it
 
-1. **Time.** Pick a crontab entry and predict the next few runs by hand.
-   Whose time zone applies? Label scheduled time, start, observation and
+1. **Time.** For one check, label scheduled time, start, observation and
    processing time. Where would a slow worker change what the owner sees?
 2. **Repetition.** Run one local check through the queue. Now imagine
    completion was recorded but the queue never learned that. Compare a
@@ -29,8 +28,7 @@ a decision note before committing to a dependency.
    schedulers issued the same occurrence? Draw or revisit the two-worker
    race from milestone 3. Where does the difference matter?
 3. **Order.** Let a slow check finish after the following one. Which result
-   affects the failure count and the dashboard? What if the site changed
-   its schedule or threshold while the first check waited?
+   affects the failure count and the dashboard?
 4. **Time without work.** Pause scheduling during recovery, then during a
    long incident. What happens to missed runs? Who notices the six-hour
    escalation is due if there is no new result? What if the account was
