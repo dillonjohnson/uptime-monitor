@@ -15,8 +15,7 @@ there can be a significant downtime because sometimes users may not even notify.
 - Shows users current status of an app
 - Shows users historical status of an app
 - Shows users trends in downtimes of an app.. meaning something like it is down every Monday for example. There will be visualization of the spikes in downtime or something. The trends will be visual -- but noticed by humans.
-- Users can add sites (healthcheck urls for apps) with the needed config. URL, Thresholds etc.
-- Users can configure schedule for polls.
+- Users can add sites (healthcheck urls for apps) with a name and URL.
 - Configure notications to users for downtimes.
 
 ## What it does not do
@@ -24,6 +23,7 @@ there can be a significant downtime because sometimes users may not even notify.
 - Handle fixing downed apps
 - Show causes of downed apps
 - Allow all users to log in and see status
+- Let users change how often a site is checked or how many failures open an incident
 
 ## Rules
 <!-- What counts as "down"? One failed check or several? Which status codes?
@@ -31,6 +31,7 @@ there can be a significant downtime because sometimes users may not even notify.
 
 ### Checks
 
+- Every site is checked once a minute. Three consecutive failures open an incident. Both values are constants in the code, the same for every site.
 - A check is one `GET` request to the site's URL. It succeeds on a 2xx response received in full within 10 seconds. Anything else fails, including redirects, which are not followed.
 - A check that never ran is not a failure. It leaves a gap in history and changes no status or counter. Missed checks are not made up later.
 - A success sets the consecutive failure count to 0. A failure adds 1.
@@ -41,23 +42,21 @@ there can be a significant downtime because sometimes users may not even notify.
 
 - `UNKNOWN` — The site has no completed checks since it was added or last reset.
 - `HEALTHY` — Checks are passing and the site is outside the recovery window.
-- `FAILING` — The site reached the consecutive failure threshold or failed again during recovery.
+- `FAILING` — The site reached three consecutive failures or failed again during recovery.
 - `RECOVERING` — Checks are passing again after `FAILING`, but the site has yet to complete 15 minutes of uninterrupted success.
-- `DEGRADED` — One or more checks have failed in a row, but the site has yet to reach the configured failure threshold for a new outage.
+- `DEGRADED` — One or more checks have failed in a row, but the site has yet to reach three consecutive failures.
 
 ### State transitions
 
 | Current State | Event | Guard | Next State | Action |
 | ------------- | ----- | ----- | ---------- | ------ |
 | UNKNOWN       | Success | Always | HEALTHY    | —      |
-| UNKNOWN       | Failure | Consecutive failures including this check < configured failure threshold | DEGRADED | — |
-| UNKNOWN       | Failure | Consecutive failures including this check ≥ configured failure threshold | FAILING | Open an incident and send one outage alert |
+| UNKNOWN       | Failure | Always | DEGRADED | — |
 | HEALTHY       | Success | Always | HEALTHY    | —      |
-| HEALTHY       | Failure | Consecutive failures including this check < configured failure threshold | DEGRADED | — |
-| HEALTHY       | Failure | Consecutive failures including this check ≥ configured failure threshold | FAILING | Open an incident and send one outage alert |
+| HEALTHY       | Failure | Always | DEGRADED | — |
 | DEGRADED      | Success | Always | HEALTHY    | — |
-| DEGRADED      | Failure | Consecutive failures including this check < configured failure threshold | DEGRADED | — |
-| DEGRADED      | Failure | Consecutive failures including this check ≥ configured failure threshold | FAILING | Open an incident and send one outage alert |
+| DEGRADED      | Failure | Consecutive failures including this check < 3 | DEGRADED | — |
+| DEGRADED      | Failure | Consecutive failures including this check ≥ 3 | FAILING | Open an incident and send one outage alert |
 | FAILING       | Success | Always | RECOVERING | Start the recovery timer |
 | FAILING       | Failure | Always | FAILING | — |
 | RECOVERING    | Success | < 15 minutes since recovery began | RECOVERING | — |
@@ -65,7 +64,6 @@ there can be a significant downtime because sometimes users may not even notify.
 | RECOVERING    | Failure | Always | FAILING | Reset the recovery timer and keep the incident open |
 
 - Recovery begins at the `recorded_at` of the first success after `FAILING`. Gaps from missed checks do not reset it.
-- A changed failure threshold applies from the next completed check.
 
 ### Resetting a site
 
@@ -114,16 +112,13 @@ Changing a site's URL, removing the site or deleting its account resets monitori
 | name | varchar | NOT NULL |
 | url | varchar | NOT NULL |
 | user_id | bigint | NOT NULL REFERENCES users(id) |
-| schedule | varchar | NOT NULL |
-| consecutive_fails_threshold | int | NOT NULL |
 | consecutive_fails | int | NOT NULL |
 | status | site_status | NOT NULL DEFAULT 'UNKNOWN' |
 | recovery_started_at | timestamptz | NULL unless `status` is `RECOVERING` |
 | last_checked_at | timestamptz | NULL until a check completes |
 | deleted_at | timestamptz | NULL |
 
-- `schedule` is a crontab expression.
-- `consecutive_fails_threshold` sets the number of consecutive failures required to open an incident and send an outage alert. `consecutive_fails` tracks the current count.
+- `consecutive_fails` is the current number of failed checks in a row.
 - `status` is the authoritative current status. A restarted worker reads it with `consecutive_fails` and `recovery_started_at`, so it needs nothing from memory.
 - `deleted_at` marks a removed site. Restoring an account does not clear it.
 
@@ -132,7 +127,7 @@ Changing a site's URL, removing the site or deleting its account resets monitori
 - Soft deletion sets `users.deleted_at` to the deletion time. Keep the user and site records.
 - Require `users.deleted_at IS NULL` for sign-in, account access and monitoring. Skip checks and alerts for deleted accounts.
 - Keep the unique email index across all accounts. A deleted user must request restoration to reuse the account.
-- Restoring an account clears `users.deleted_at`. Previously monitored sites resume automatically on their schedules. Sites already removed before account deletion stay inactive.
+- Restoring an account clears `users.deleted_at`. Previously monitored sites resume automatically. Sites already removed before account deletion stay inactive.
 
 ### Notifications
 | Column | PostgreSQL type | Constraints |
@@ -224,7 +219,7 @@ CREATE TYPE check_failure_reason AS ENUM ('TIMEOUT', 'CONNECTION', 'HTTP_STATUS'
 ```
 
 - One row exists for every completed check, not only for status changes.
-- `scheduled_for` is when the check was due. `recorded_at` is when it finished. `status` is the site's status after the check.
+- `scheduled_for` is the minute the check was due, such as `14:05:00`. `recorded_at` is when it finished. `status` is the site's status after the check.
 - `PRIMARY KEY (site_id, scheduled_for)` makes a repeat of the same check a conflict, so two workers cannot count it twice.
 
 ### Recording a check
@@ -251,7 +246,7 @@ Emails are sent after the transaction commits.
   "error": {
     "code": "VALIDATION_FAILED",
     "message": "Some fields are invalid.",
-    "fields": { "schedule": "Must be a valid crontab expression." }
+    "fields": { "url": "Must be an absolute http or https URL." }
   }
 }
 ```
@@ -415,8 +410,6 @@ Lists the caller's sites, ordered by `id`. Removed sites are left out.
       "id": 7,
       "name": "Client portal",
       "url": "https://portal.example.com/health",
-      "schedule": "*/5 * * * *",
-      "consecutive_fails_threshold": 3,
       "status": "HEALTHY",
       "last_checked_at": "2026-01-05T14:05:01Z"
     }
@@ -441,8 +434,6 @@ The owner is always the caller. The server sets `consecutive_fails` to 0.
 | --- | --- | --- | --- |
 | name | string | Yes | 1–100 characters after trimming |
 | url | string | Yes | Absolute `http` or `https` URL, at most 2048 characters |
-| schedule | string | Yes | Valid five-field crontab expression, evaluated in UTC |
-| consecutive_fails_threshold | integer | Yes | At least 1 |
 
 **Response** · `201 Created`
 
@@ -451,8 +442,6 @@ The owner is always the caller. The server sets `consecutive_fails` to 0.
   "id": 7,
   "name": "Client portal",
   "url": "https://portal.example.com/health",
-  "schedule": "*/5 * * * *",
-  "consecutive_fails_threshold": 3,
   "status": "UNKNOWN",
   "last_checked_at": null
 }
@@ -617,7 +606,7 @@ Counts checks by weekday and hour in the caller's `time_zone`, so the dashboard 
   "to": "2026-01-12T00:00:00Z",
   "time_zone": "America/New_York",
   "buckets": [
-    { "weekday": 1, "hour": 9, "completed_checks": 156, "failed_checks": 14 }
+    { "weekday": 1, "hour": 9, "completed_checks": 780, "failed_checks": 14 }
   ]
 }
 ```
