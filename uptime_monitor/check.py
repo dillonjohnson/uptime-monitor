@@ -1,8 +1,11 @@
+import asyncio
 import time
 from dataclasses import dataclass
 from enum import StrEnum
 
 import httpx
+
+CHECK_TIMEOUT_SECONDS = 10
 
 
 class FailureReason(StrEnum):
@@ -21,11 +24,12 @@ class CheckResult:
     response_ms: int | None = None
 
 
-def check_url(client: httpx.Client, url: str) -> CheckResult:
+async def check_url(client: httpx.AsyncClient, url: str) -> CheckResult:
     """Make one GET request to a site and report what happened."""
     try:
         start_time = time.perf_counter()
-        response = client.get(url)
+        async with asyncio.timeout(CHECK_TIMEOUT_SECONDS):
+            response = await client.get(url, timeout=None)
         response_ms = int((time.perf_counter() - start_time) * 1000)
         if response.status_code >= 200 and response.status_code < 300:
             return CheckResult(
@@ -47,4 +51,8 @@ def check_url(client: httpx.Client, url: str) -> CheckResult:
     except httpx.RequestError:
         return CheckResult(
             succeeded=False, failure_reason=FailureReason.CONNECTION, response_ms=None
+        )
+    except TimeoutError:
+        return CheckResult(
+            succeeded=False, failure_reason=FailureReason.TIMEOUT, response_ms=None
         )
