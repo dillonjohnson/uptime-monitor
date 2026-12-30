@@ -14,6 +14,8 @@ def test_check_succeeds_when_the_site_returns_200() -> None:
     assert result.succeeded is True
     assert result.http_status == 200
     assert result.failure_reason is None
+    assert result.response_ms is not None
+    assert result.response_ms >= 0
 
 
 def test_check_succeeds_when_the_site_returns_204() -> None:
@@ -25,6 +27,8 @@ def test_check_succeeds_when_the_site_returns_204() -> None:
     assert result.succeeded is True
     assert result.http_status == 204
     assert result.failure_reason is None
+    assert result.response_ms is not None
+    assert result.response_ms >= 0
 
 
 def test_check_fails_when_the_site_returns_302() -> None:
@@ -36,6 +40,8 @@ def test_check_fails_when_the_site_returns_302() -> None:
     assert result.succeeded is False
     assert result.http_status == 302
     assert result.failure_reason == FailureReason.HTTP_STATUS
+    assert result.response_ms is not None
+    assert result.response_ms >= 0
 
 
 def test_check_fails_when_the_site_returns_500() -> None:
@@ -47,6 +53,8 @@ def test_check_fails_when_the_site_returns_500() -> None:
     assert result.succeeded is False
     assert result.http_status == 500
     assert result.failure_reason == FailureReason.HTTP_STATUS
+    assert result.response_ms is not None
+    assert result.response_ms >= 0
 
 
 def test_check_fails_when_the_site_never_answers() -> None:
@@ -60,6 +68,7 @@ def test_check_fails_when_the_site_never_answers() -> None:
     assert result.succeeded is False
     assert result.http_status is None
     assert result.failure_reason == FailureReason.TIMEOUT
+    assert result.response_ms is None
 
 
 def test_check_fails_when_the_site_hangs_up() -> None:
@@ -73,3 +82,4 @@ def test_check_fails_when_the_site_hangs_up() -> None:
     assert result.succeeded is False
     assert result.http_status is None
     assert result.failure_reason == FailureReason.CONNECTION
+    assert result.response_ms is None
