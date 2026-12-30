@@ -105,9 +105,9 @@ def test_monday_failure_during_recovery_restarts_the_15_minutes() -> None:
     results = (
         [True]  # 09:00, Healthy
         + [False] * 3  # 09:01 to 09:03, FAILING
-        + [True] * 14  # TODO: 09:04 to 09:17, RECOVERING
+        + [True] * 14  # 09:04 to 09:17, RECOVERING
         + [False]  # 09:18, FAILING
-        + [True] * 15  # TODO: 09:19 to 09:33, RECOVERING
+        + [True] * 15  # 09:19 to 09:33, RECOVERING
     )
 
     for minute, succeeded in enumerate(results):

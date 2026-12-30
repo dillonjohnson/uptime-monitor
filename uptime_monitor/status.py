@@ -26,7 +26,6 @@ class SiteState:
 
 def next_state(state: SiteState, succeeded: bool, recorded_at: datetime) -> SiteState:
     """Work out a site's state after one completed check."""
-    # TODO 3: return a new SiteState. Add one rule per test, not all at once.
     if state.status == SiteStatus.UNKNOWN or state.status == SiteStatus.HEALTHY:
         if succeeded:
             return SiteState(
