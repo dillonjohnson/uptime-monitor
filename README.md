@@ -13,7 +13,7 @@ Planned stack: Python + FastAPI, Postgres, React + TypeScript.
 - [ ] 2. Core: check a URL and record the result, test-first
   - [x] Any 2xx is a success, and any other response is a failure
   - [x] A site that never answers is a `TIMEOUT`
-  - [ ] Every other network error is a `CONNECTION` failure
+  - [x] Every other network error is a `CONNECTION` failure
   - [ ] Enforce the 10-second limit
   - [ ] Record `response_ms`
   - [ ] Status transitions: work out the new status from the old one and a result
