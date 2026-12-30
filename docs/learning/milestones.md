@@ -3,7 +3,7 @@
 [Learning plan](README.md) · [Working spec](../spec.md)
 
 - [x] 1. Design: spec, data model, API contract
-- [ ] 2. Core: check a URL and record the result, test-first
+- [x] 2. Core: check a URL and record the result, test-first
   - [x] Any 2xx is a success, and any other response is a failure
   - [x] A site that never answers is a `TIMEOUT`
   - [x] Every other network error is a `CONNECTION` failure
