@@ -7,7 +7,7 @@ The experiment is whether you can make a prediction, build the behavior,
 and diagnose a surprise with less help as the project grows. The best evidence
 is what you can do when someone changes one assumption.
 
-The [project checklist](../../README.md) tracks progress. The [spec](../spec.md)
+The [milestone checklist](milestones.md) tracks progress. The [spec](../spec.md)
 holds product decisions. These lessons are practice. A question here doesn't
 add a feature to v1. Work on one milestone per branch, starting with
 `milestone-1-design`.
@@ -88,7 +88,8 @@ reviewers is a chance to decide what evidence would settle it.
 4. Explain the repair and show the behavior that distinguishes it from the
    broken version. Keep useful learning or regression coverage on the clean
    milestone branch. Leave the planted defect on the exercise branch.
-   Only then check off the milestone in the project README.
+   Only then check off the milestone in the
+   [checklist](milestones.md).
 
 ## Is the experiment working?
 

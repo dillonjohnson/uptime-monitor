@@ -1,41 +1,34 @@
 # Uptime Monitor
 
-Checks URLs on a schedule and alerts you when a site goes down or recovers.
-A learning project: Dillon writes the code, Claude/Codex reviews and coaches.
+An open source uptime monitor you host yourself. It will check your apps every
+minute and email you when one goes down or recovers. Deploy it to your own
+cloud, log in and add your sites.
 
-Planned stack: Python + FastAPI, Postgres, React + TypeScript.
+**Status:** in development, not ready to use yet.
 
-[Learning plan](docs/learning/README.md) · [Start with the restart exercise](docs/learning/01-design.md) · [Working spec](docs/spec.md)
+## Planned features
 
-## Milestones
+- Current status and history for each site
+- Email alerts for outages and recoveries, with an escalation after six hours
+- A heatmap that shows when a site tends to go down
+- One Docker image that runs on AWS, GCP or any server
 
-- [x] 1. Design: spec, data model, API contract
-- [ ] 2. Core: check a URL and record the result, test-first
-  - [x] Any 2xx is a success, and any other response is a failure
-  - [x] A site that never answers is a `TIMEOUT`
-  - [x] Every other network error is a `CONNECTION` failure
-  - [ ] Enforce the 10-second limit
-  - [ ] Record `response_ms`
-  - [ ] Status transitions: work out the new status from the old one and a result
-  - [ ] Replay the Monday timeline in a test, without waiting or using the network
-- [ ] 3. Data + API: Postgres, migrations, CRUD endpoints
-  - [ ] Centralize soft-delete filtering in the data access layer. Apply
-    `users.deleted_at IS NULL` by default to account and site queries,
-    including scheduled checks and alerts. Include deleted accounts for
-    restoration and enforce email uniqueness across all accounts.
-- [ ] 4. Auth: signup, login, per-user monitors
-- [ ] 5. Worker: scheduled checks on a queue
-- [ ] 6. Alerts: email on down and recovered
-- [ ] 7. Frontend: dashboard with status and history
-- [ ] 8. Ship: Docker, CI/CD, staging and prod
-- [ ] 9. Operate: logs, metrics, backups, load test
-- [ ] 10. Harden: SSRF protection, rate limits
+## Built with
 
-A milestone is done when Dillon can explain it without notes and has fixed a
-bug planted in it. Major decisions get a short note in `docs/decisions/`:
-what was chosen, what was rejected, and why.
+Python, FastAPI, Postgres, React and TypeScript.
 
-## After v1
+## Development
 
-The longer-term goal is [one place for each user's alerts](docs/learning/after-v1.md)
-across uptime checks, Sentry, Datadog and other tools.
+Requires [uv](https://docs.astral.sh/uv/).
+
+```
+uv sync
+uv run pytest
+```
+
+- [Spec](docs/spec.md)
+- [Milestones](docs/learning/milestones.md)
+
+## License
+
+[MIT](LICENSE)
