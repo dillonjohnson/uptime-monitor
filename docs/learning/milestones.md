@@ -9,7 +9,7 @@
   - [x] Every other network error is a `CONNECTION` failure
   - [x] Enforce the 10-second limit
   - [x] Record `response_ms`
-  - [ ] Status transitions: work out the new status from the old one and a result
+  - [x] Status transitions: work out the new status from the old one and a result
   - [ ] Replay the Monday timeline in a test, without waiting or using the network
 - [ ] 3. Data + API: Postgres, migrations, CRUD endpoints
   - [ ] Centralize soft-delete filtering in the data access layer. Apply
