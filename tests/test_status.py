@@ -118,3 +118,16 @@ def test_monday_failure_during_recovery_restarts_the_15_minutes() -> None:
     assert state.recovery_started_at == NOW + timedelta(minutes=19)
     state = next_state(state, succeeded=True, recorded_at=NOW + timedelta(minutes=34))
     assert state.status == SiteStatus.HEALTHY
+
+
+def test_site_stays_failing_for_the_whole_outage() -> None:
+    state = SiteState(status=SiteStatus.HEALTHY)
+    statuses = []
+
+    for minute in range(10):
+        state = next_state(
+            state, succeeded=False, recorded_at=NOW + timedelta(minutes=minute)
+        )
+        statuses.append(state.status)
+
+    assert statuses == [SiteStatus.DEGRADED] * 2 + [SiteStatus.FAILING] * 8
