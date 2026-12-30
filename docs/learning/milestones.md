@@ -10,7 +10,7 @@
   - [x] Enforce the 10-second limit
   - [x] Record `response_ms`
   - [x] Status transitions: work out the new status from the old one and a result
-  - [ ] Replay the Monday timeline in a test, without waiting or using the network
+  - [x] Replay the Monday timeline in a test, without waiting or using the network
 - [ ] 3. Data + API: Postgres, migrations, CRUD endpoints
   - [ ] Centralize soft-delete filtering in the data access layer. Apply
     `users.deleted_at IS NULL` by default to account and site queries,
