@@ -85,3 +85,36 @@ def test_unknown_site_becomes_degraded_after_a_failure() -> None:
     assert result.status == SiteStatus.DEGRADED
     assert result.consecutive_fails == 1
     assert result.recovery_started_at is None
+
+
+def test_monday_outage_reaches_failing_after_three_failures() -> None:
+    state = SiteState(status=SiteStatus.UNKNOWN)
+    results = [True, False, False, False]
+
+    for minute, succeeded in enumerate(results):
+        state = next_state(
+            state, succeeded=succeeded, recorded_at=NOW + timedelta(minutes=minute)
+        )
+
+    assert state.status == SiteStatus.FAILING
+    assert state.consecutive_fails == 3
+
+
+def test_monday_failure_during_recovery_restarts_the_15_minutes() -> None:
+    state = SiteState(status=SiteStatus.UNKNOWN)
+    results = (
+        [True]  # 09:00, Healthy
+        + [False] * 3  # 09:01 to 09:03, FAILING
+        + [True] * 14  # TODO: 09:04 to 09:17, RECOVERING
+        + [False]  # 09:18, FAILING
+        + [True] * 15  # TODO: 09:19 to 09:33, RECOVERING
+    )
+
+    for minute, succeeded in enumerate(results):
+        state = next_state(
+            state, succeeded=succeeded, recorded_at=NOW + timedelta(minutes=minute)
+        )
+    assert state.status == SiteStatus.RECOVERING
+    assert state.recovery_started_at == NOW + timedelta(minutes=19)
+    state = next_state(state, succeeded=True, recorded_at=NOW + timedelta(minutes=34))
+    assert state.status == SiteStatus.HEALTHY
