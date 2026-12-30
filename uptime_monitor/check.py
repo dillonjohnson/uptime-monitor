@@ -33,5 +33,5 @@ def check_url(client: httpx.Client, url: str) -> CheckResult:
             )
     except httpx.TimeoutException:
         return CheckResult(succeeded=False, failure_reason=FailureReason.TIMEOUT)
-    except httpx.ConnectError:
+    except httpx.RequestError:
         return CheckResult(succeeded=False, failure_reason=FailureReason.CONNECTION)

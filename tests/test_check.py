@@ -60,3 +60,16 @@ def test_check_fails_when_the_site_never_answers() -> None:
     assert result.succeeded is False
     assert result.http_status is None
     assert result.failure_reason == FailureReason.TIMEOUT
+
+
+def test_check_fails_when_the_site_hangs_up() -> None:
+    def hangs_up(request: httpx.Request) -> httpx.Response:
+        raise httpx.RemoteProtocolError("server hung up", request=request)
+
+    client = httpx.Client(transport=httpx.MockTransport(hangs_up))
+
+    result = check_url(client, URL)
+
+    assert result.succeeded is False
+    assert result.http_status is None
+    assert result.failure_reason == FailureReason.CONNECTION
