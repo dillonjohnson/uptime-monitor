@@ -16,6 +16,28 @@ def test_check_succeeds_when_the_site_returns_200() -> None:
     assert result.failure_reason is None
 
 
+def test_check_succeeds_when_the_site_returns_204() -> None:
+    transport = httpx.MockTransport(lambda request: httpx.Response(204))
+    client = httpx.Client(transport=transport)
+
+    result = check_url(client, URL)
+
+    assert result.succeeded is True
+    assert result.http_status == 204
+    assert result.failure_reason is None
+
+
+def test_check_fails_when_the_site_returns_302() -> None:
+    transport = httpx.MockTransport(lambda request: httpx.Response(302))
+    client = httpx.Client(transport=transport)
+
+    result = check_url(client, URL)
+
+    assert result.succeeded is False
+    assert result.http_status == 302
+    assert result.failure_reason == FailureReason.HTTP_STATUS
+
+
 def test_check_fails_when_the_site_returns_500() -> None:
     transport = httpx.MockTransport(lambda request: httpx.Response(500))
     client = httpx.Client(transport=transport)

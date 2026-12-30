@@ -23,9 +23,9 @@ def check_url(client: httpx.Client, url: str) -> CheckResult:
     """Make one GET request to a site and report what happened."""
     try:
         response = client.get(url)
-        if response.status_code == 200:
+        if response.status_code >= 200 and response.status_code < 300:
             return CheckResult(succeeded=True, http_status=response.status_code)
-        elif response.status_code >= 400:
+        else:
             return CheckResult(
                 succeeded=False,
                 failure_reason=FailureReason.HTTP_STATUS,
@@ -35,5 +35,3 @@ def check_url(client: httpx.Client, url: str) -> CheckResult:
         return CheckResult(succeeded=False, failure_reason=FailureReason.TIMEOUT)
     except httpx.ConnectError:
         return CheckResult(succeeded=False, failure_reason=FailureReason.CONNECTION)
-    # TODO 4 (after step 1 passes): handle a response that isn't 2xx.
-    # TODO 5 (after step 2 passes): handle a site that never answers.
